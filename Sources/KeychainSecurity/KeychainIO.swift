@@ -171,16 +171,14 @@ extension KeychainIO {
         query[kSecAttrDescription as String] = level.attrDescription
         query[kSecClass as String] = kSecClassGenericPassword
         
-        var isBiometricRequired = false
         switch level {
         case .low:
             break
         case .middle:
-            isBiometricRequired = true
+            break
         case .high:
             let encryptData = try secureEnclave.encrypt(item.value)
             query[kSecValueData as String] = encryptData as CFData
-            isBiometricRequired = true
         }
         /*
          Touch ID must be available and enrolled with at least one finger, or Face ID must be available and enrolled. The item is still accessible by Touch ID if fingers are added or removed, or by Face ID if the user is re-enrolled.
@@ -188,8 +186,8 @@ extension KeychainIO {
         guard let accessControl =
                 SecAccessControlCreateWithFlags(
                     kCFAllocatorDefault,
-                    kSecAttrAccessibleWhenUnlockedThisDeviceOnly,
-                    isBiometricRequired ? .biometryAny : [],
+                    level.accessibleAttribute,
+                    level.accessControlFlags,
                     &error) else {
             let errorDescription = CFErrorCopyDescription(error!.takeRetainedValue()) as String
             throw KeychainError.accessControl(errorDescription)

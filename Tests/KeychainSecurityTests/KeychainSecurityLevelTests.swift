@@ -1,4 +1,5 @@
 import XCTest
+import Security
 @testable import KeychainSecurity
 
 final class KeychainSecurityLevelTests: XCTestCase {
@@ -11,6 +12,21 @@ final class KeychainSecurityLevelTests: XCTestCase {
     var highUser:String = "highUser"
     
     let testService: String = "TestService"
+
+    func testAccessibleAttribute_whenLevelLow_shouldUseAfterFirstUnlock() {
+        XCTAssertEqual(KeychainSecurityLevel.low.accessibleAttribute as String,
+                       kSecAttrAccessibleAfterFirstUnlock as String)
+    }
+
+    func testAccessibleAttribute_whenLevelMiddle_shouldUseWhenUnlockedThisDeviceOnly() {
+        XCTAssertEqual(KeychainSecurityLevel.middle.accessibleAttribute as String,
+                       kSecAttrAccessibleWhenUnlockedThisDeviceOnly as String)
+    }
+
+    func testAccessibleAttribute_whenLevelHigh_shouldUseWhenUnlockedThisDeviceOnly() {
+        XCTAssertEqual(KeychainSecurityLevel.high.accessibleAttribute as String,
+                       kSecAttrAccessibleWhenUnlockedThisDeviceOnly as String)
+    }
     
     func testLevelLow() {
         cleanEnv()
@@ -69,4 +85,3 @@ final class KeychainSecurityLevelTests: XCTestCase {
         helper.clearKeychain(service: highUser)
     }
 }
-
